@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>게임 켜기</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 20px; background: #26272e; color: #f2f3f7; font: 17px/1.6 "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; word-break: keep-all; }
+  main { width: 100%; max-width: 400px; text-align: center; }
+  img { width: 240px; height: 240px; border-radius: 20px; display: block; margin: 0 auto 20px; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 0 0 8px; }
+  p { margin: 0 0 18px; color: #c3c6d1; text-wrap: balance; }
+  small { display: block; color: #c3c6d1; font-size: 14px; line-height: 1.4; }
+  a, button { font: inherit; font-weight: 700; border: 0; border-radius: 12px; padding: 13px 22px; cursor: pointer; text-decoration: none; }
+  #run { display: block; background: #ffc93c; color: #17131f; }
+  #invite { display: flex; gap: 10px; align-items: center; justify-content: space-between; background: #33353e; border-radius: 14px; padding: 10px 10px 10px 18px; margin: 0 0 18px; text-align: left; }
+  #code { font-weight: 700; font-size: 20px; overflow-wrap: anywhere; user-select: all; }
+  #copy { background: #4a4d5a; color: #fff; flex: none; }
+  a:focus-visible, button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <img id="pic" alt="" hidden>
+  <h1 id="title">디스코드에서 눌러 주세요</h1>
+  <p id="text">능낭 봇의 파티 글에 있는 게임 켜기 버튼으로 들어오는 페이지예요.</p>
+  <div id="invite" hidden><div><small>초대 코드</small><span id="code"></span></div><button id="copy" type="button">복사</button></div>
+  <a id="run" hidden>게임 켜기</a>
+</main>
+<script>
+// 여기 적힌 게임만 켜요. 주소는 #게임이름 또는 #게임이름/초대코드 모양이에요.
+const GAMES = {
+  palworld:   { name: "팰월드", steam: 1623730 },
+  warthunder: { name: "워썬더", steam: 236390 },
+};
+const $ = id => document.getElementById(id);
+
+function show() {
+  let [key, code = ""] = location.hash.slice(1).split("/");
+  try { code = decodeURIComponent(code); } catch { code = ""; }
+  if (!Object.hasOwn(GAMES, key)) return;
+  const game = GAMES[key], address = "steam://run/" + game.steam;
+  const phone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  document.title = game.name + " 켜기";
+  $("pic").src = key + ".gif"; $("pic").hidden = false;
+  if (/^[\w.:-]{1,60}$/.test(code)) { $("code").textContent = code; $("invite").hidden = false; }
+  if (phone) {
+    $("title").textContent = "PC에서 눌러 주세요";
+    $("text").textContent = game.name + "는 휴대폰에서는 켤 수 없어요. PC 디스코드에서 버튼을 눌러 주세요.";
+    return;
+  }
+  $("title").textContent = game.name + " 켜는 중";
+  $("text").textContent = "스팀을 열어도 되는지 물어보면 열기를 누르세요. 안 켜지면 아래 버튼을 눌러 주세요. 스팀으로 깐 게임만 켜져요.";
+  $("run").href = address; $("run").hidden = false;
+  setTimeout(() => { location.href = address; }, 300);
+}
+
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("code").textContent); $("copy").textContent = "복사됨"; }
+  catch { getSelection().selectAllChildren($("code")); $("copy").textContent = "Ctrl + C"; }
+};
+addEventListener("load", show);   // 그림까지 다 뜬 다음에 켜요
+</script>
+</body>
+</html>
